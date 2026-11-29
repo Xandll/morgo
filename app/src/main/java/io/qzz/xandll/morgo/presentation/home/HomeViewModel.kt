@@ -19,7 +19,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import io.qzz.xandll.morgo.domain.usecase.nextWake
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.LocalTime
 import javax.inject.Inject
 
@@ -59,8 +61,12 @@ class HomeViewModel @Inject constructor(
             }
             try {
                 val settings = settingsRepository.loadSettings()
-                val tomorrow = LocalDate.now().plusDays(1)
-                val alarmPlan = calculateAlarmTimeUseCase.execute(tomorrow, settings).getOrThrow()
+                val next = NextWakeDate.find(
+                    now = LocalDateTime.now(),
+                    pinned = { settings.alarm.overrideFor(it) != null }
+                ) { date -> calculateAlarmTimeUseCase.execute(date, settings).getOrThrow() }
+                val tomorrow = next.date
+                val alarmPlan = next.plan
                 // Ein abgebrochener Vorgänger darf den neueren Zustand nicht mehr überschreiben.
                 currentCoroutineContext().ensureActive()
                 _uiState.value = HomeUiState.Ready(
@@ -103,7 +109,8 @@ class HomeViewModel @Inject constructor(
     fun applyOverride(mode: DayOverrideMode?, wakeTime: LocalTime?) {
         viewModelScope.launch {
             val settings = settingsRepository.loadSettings()
-            val tomorrow = LocalDate.now().plusDays(1)
+            val tomorrow = (_uiState.value as? HomeUiState.Ready)?.date
+                ?: calculateAlarmTimeUseCase.nextWake(settings).date
             val override = mode?.let { DayOverride(tomorrow, it, wakeTime) }
             val updated = settings.copy(alarm = settings.alarm.copy(dayOverride = override))
             settingsRepository.saveSettings(updated)
