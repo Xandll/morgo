@@ -13,6 +13,8 @@ import io.qzz.xandll.morgo.domain.usecase.CalculateAlarmTimeUseCase
 import io.qzz.xandll.morgo.util.ErrorDetails
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -59,6 +61,8 @@ class HomeViewModel @Inject constructor(
                 val settings = settingsRepository.loadSettings()
                 val tomorrow = LocalDate.now().plusDays(1)
                 val alarmPlan = calculateAlarmTimeUseCase.execute(tomorrow, settings).getOrThrow()
+                // Ein abgebrochener Vorgänger darf den neueren Zustand nicht mehr überschreiben.
+                currentCoroutineContext().ensureActive()
                 _uiState.value = HomeUiState.Ready(
                     date = tomorrow,
                     plan = alarmPlan,

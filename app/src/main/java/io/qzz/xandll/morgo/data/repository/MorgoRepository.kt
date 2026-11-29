@@ -183,6 +183,8 @@ class MorgoRepository(
     suspend fun searchWebUntisSchools(query: String): Result<List<io.qzz.xandll.morgo.data.model.WebUntisSchool>> {
         return try {
             webUntisClient.searchSchools(query)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure(e)
         }

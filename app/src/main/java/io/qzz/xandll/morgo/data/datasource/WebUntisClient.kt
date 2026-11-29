@@ -1,6 +1,7 @@
 package io.qzz.xandll.morgo.data.datasource
 
 import io.ktor.client.*
+import kotlinx.coroutines.CancellationException
 import io.ktor.client.call.*
 import io.ktor.client.plugins.*
 import io.ktor.client.plugins.contentnegotiation.*
@@ -206,6 +207,8 @@ class WebUntisClient(
             } else {
                 Result.failure(Exception("Keine Antwort von WebUntis"))
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure(Exception(ErrorDetails.summarize(e) ?: "WebUntis-Anfrage fehlgeschlagen"))
         }
@@ -287,6 +290,8 @@ class WebUntisClient(
                     displayName = displayName
                 )
             )
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure(Exception(ErrorDetails.summarize(e) ?: "WebUntis-Anfrage fehlgeschlagen"))
         }
@@ -319,6 +324,8 @@ class WebUntisClient(
             } else {
                 Result.success(emptyList())
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure(Exception(ErrorDetails.summarize(e) ?: "Schulsuche fehlgeschlagen"))
         }
@@ -380,6 +387,8 @@ class WebUntisClient(
             Result.success(periods.mapNotNull { element ->
                 runCatching { lenientJson.decodeFromJsonElement(WebUntisPeriod.serializer(), element) }.getOrNull()
             })
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure(Exception(ErrorDetails.summarize(e) ?: "Stundenplan konnte nicht geladen werden"))
         }
@@ -412,6 +421,8 @@ class WebUntisClient(
             Result.success(days.mapNotNull { element ->
                 runCatching { lenientJson.decodeFromJsonElement(WebUntisTimegrid.serializer(), element) }.getOrNull()
             })
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure(Exception(ErrorDetails.summarize(e) ?: "Stundenraster konnte nicht geladen werden"))
         }
@@ -454,6 +465,8 @@ class WebUntisClient(
                 }.getOrNull()
             }
             Result.success(holidays)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure(Exception(ErrorDetails.summarize(e) ?: "Ferien konnten nicht geladen werden"))
         }
@@ -473,6 +486,8 @@ class WebUntisClient(
                 header(HttpHeaders.Cookie, sessionCookie())
                 setBody(request)
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             // Ignorieren
         } finally {

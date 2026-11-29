@@ -1,6 +1,7 @@
 package io.qzz.xandll.morgo.data.datasource
 
 import io.ktor.client.*
+import kotlinx.coroutines.CancellationException
 import io.ktor.client.call.*
 import io.ktor.client.plugins.*
 import io.ktor.client.plugins.contentnegotiation.*
@@ -150,6 +151,8 @@ class HafasClient(
             } else {
                 Result.success(parsed)
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure(Exception(ErrorDetails.summarize(e) ?: "ÖBB-Anfrage fehlgeschlagen"))
         }

@@ -1,6 +1,7 @@
 package io.qzz.xandll.morgo.data.datasource
 
 import io.ktor.client.*
+import kotlinx.coroutines.CancellationException
 import io.ktor.client.engine.okhttp.*
 import io.ktor.client.plugins.*
 import io.ktor.client.plugins.contentnegotiation.*
@@ -106,6 +107,8 @@ class HomeAssistantClient(
                     version = config.primitive("version").orEmpty()
                 )
             )
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure(e)
         }
@@ -134,6 +137,8 @@ class HomeAssistantClient(
                 setBody(serviceData)
             }
             readStates(response)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure(e)
         }
@@ -193,6 +198,8 @@ class HomeAssistantClient(
             val obj = element as? JsonObject
                 ?: return Result.failure(ApiCallException(response.status.value, "Unerwartete API-Antwort"))
             Result.success(obj)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure(e)
         }
@@ -202,6 +209,8 @@ class HomeAssistantClient(
         return try {
             val response = httpClient.get(url) { authorized(token) }
             readStates(response)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure(e)
         }

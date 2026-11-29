@@ -1,6 +1,7 @@
 package io.qzz.xandll.morgo.data.datasource
 
 import io.ktor.client.HttpClient
+import kotlinx.coroutines.CancellationException
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.statement.bodyAsText
@@ -123,6 +124,8 @@ object RadioBrowser {
         for (candidate in primary) {
             try {
                 return Result.success(searchHost(http, candidate, names, userAgent))
+            } catch (e: CancellationException) {
+                throw e
             } catch (error: Exception) {
                 last = error
             }
@@ -131,6 +134,8 @@ object RadioBrowser {
             if (candidate in primary) continue
             try {
                 return Result.success(searchHost(http, candidate, names, userAgent))
+            } catch (e: CancellationException) {
+                throw e
             } catch (error: Exception) {
                 last = error
             }
@@ -165,6 +170,8 @@ object RadioBrowser {
             }
             if (response.status.value !in 200..299) emptyList()
             else parseServers(response.bodyAsText())
+        } catch (e: CancellationException) {
+            throw e
         } catch (_: Exception) {
             emptyList()
         }
