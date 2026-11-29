@@ -12,11 +12,13 @@ import java.time.LocalTime
 class LessonCache(private val prefs: SharedPreferences) {
 
     fun save(date: LocalDate, lessons: List<Lesson>) {
-        val encoded = LessonCacheCodec.encode(lessons.filter { it.date == date })
-        prefs.edit()
-            .putString(dateKey(date), encoded)
-            .putString(weekdayKey(date), encoded)
-            .apply()
+        val dayLessons = lessons.filter { it.date == date }
+        val encoded = LessonCacheCodec.encode(dayLessons)
+        prefs.edit().apply {
+            putString(dateKey(date), encoded)
+            // Ein freier Tag (Ferien, Feiertag) darf den Wochentags-Ersatz nicht leeren.
+            if (dayLessons.isNotEmpty()) putString(weekdayKey(date), encoded)
+        }.apply()
     }
 
     fun read(date: LocalDate): List<Lesson>? {
