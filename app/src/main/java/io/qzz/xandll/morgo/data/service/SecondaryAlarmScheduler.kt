@@ -30,8 +30,7 @@ class SecondaryAlarmScheduler @Inject constructor(
                 FOLLOW_UP_CODE,
                 KIND_FOLLOW_UP,
                 "Zweiter Wecker",
-                withSound = true,
-                alarmClock = true
+                withSound = true
             )
         } else {
             cancelFollowUp()
@@ -45,7 +44,8 @@ class SecondaryAlarmScheduler @Inject constructor(
                 KIND_EXTRA,
                 item.alarm.label,
                 item.alarm.withSound,
-                alarmClock = false
+                // Stumme Extra-Wecker klingeln nicht und gehören nicht in die Systemwecker-Anzeige.
+                alarmClock = item.alarm.withSound
             )
         }
     }
@@ -77,7 +77,7 @@ class SecondaryAlarmScheduler @Inject constructor(
         kind: String,
         label: String,
         withSound: Boolean,
-        alarmClock: Boolean
+        alarmClock: Boolean = true
     ) {
         val pending = pending(requestCode, kind, label, withSound)
         if (!at.isAfter(LocalDateTime.now())) {
@@ -85,14 +85,14 @@ class SecondaryAlarmScheduler @Inject constructor(
             return
         }
         val millis = at.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
-        try {
-            if (alarmClock) {
-                alarmManager.setAlarmClock(AlarmManager.AlarmClockInfo(millis, pending), pending)
-            } else {
+        if (alarmClock) {
+            AlarmClocks.set(context, alarmManager, millis, pending)
+        } else {
+            try {
                 alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, millis, pending)
+            } catch (e: SecurityException) {
+                alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, millis, pending)
             }
-        } catch (e: SecurityException) {
-            alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, millis, pending)
         }
     }
 

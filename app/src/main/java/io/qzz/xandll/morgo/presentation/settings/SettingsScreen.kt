@@ -66,6 +66,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.res.stringResource
+import io.qzz.xandll.morgo.R
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -133,6 +135,9 @@ fun SettingsScreen(
     val updateNotice by viewModel.updateNotice.collectAsState()
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
+    var exactMissing by remember {
+        mutableStateOf(io.qzz.xandll.morgo.data.service.AlarmClocks.exactMissing(context))
+    }
     var fullScreenMissing by remember {
         mutableStateOf(io.qzz.xandll.morgo.data.service.FullScreenIntents.needsPermission(context))
     }
@@ -140,6 +145,7 @@ fun SettingsScreen(
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 fullScreenMissing = io.qzz.xandll.morgo.data.service.FullScreenIntents.needsPermission(context)
+                exactMissing = io.qzz.xandll.morgo.data.service.AlarmClocks.exactMissing(context)
                 viewModel.refreshCachedTimetable()
             }
         }
@@ -254,6 +260,10 @@ fun SettingsScreen(
         fullScreenMissing = fullScreenMissing,
         onAllowFullScreen = {
             context.startActivity(io.qzz.xandll.morgo.data.service.FullScreenIntents.settingsIntent(context))
+        },
+        exactMissing = exactMissing,
+        onAllowExact = {
+            context.startActivity(io.qzz.xandll.morgo.data.service.AlarmClocks.settingsIntent(context))
         }
     )
 
@@ -359,6 +369,8 @@ fun SettingsBody(
     updateBusy: Boolean = false,
     fullScreenMissing: Boolean = false,
     onAllowFullScreen: () -> Unit = {},
+    exactMissing: Boolean = false,
+    onAllowExact: () -> Unit = {},
     onTestLeaveLight: () -> Unit = {}
 ) {
     val safeTab = tab.coerceIn(0, tabs.lastIndex)
@@ -416,7 +428,9 @@ fun SettingsBody(
                                 radioResults, sonaraPlaylists, onSearchRadio, onPickApp, onTestSound, subjects, onLoadSubjects,
                                 cachedLessons,
                                 fullScreenMissing = fullScreenMissing,
-                                onAllowFullScreen = onAllowFullScreen
+                                onAllowFullScreen = onAllowFullScreen,
+                                exactMissing = exactMissing,
+                                onAllowExact = onAllowExact
                             )
                             1 -> TrainSettings(settings.train, onTrain, onSearchStations, stationResults, stationLoading, stationError, onTestTrain, testingTrain)
                             2 -> Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -473,9 +487,14 @@ private fun AlarmTab(
     onLoadSubjects: () -> Unit,
     lessons: List<io.qzz.xandll.morgo.domain.model.Lesson> = emptyList(),
     fullScreenMissing: Boolean = false,
-    onAllowFullScreen: () -> Unit = {}
+    onAllowFullScreen: () -> Unit = {},
+    exactMissing: Boolean = false,
+    onAllowExact: () -> Unit = {}
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        if (exactMissing) {
+            ExactAlarmPermissionNote(onAllowExact)
+        }
         if (fullScreenMissing) {
             FullScreenPermissionNote(onAllowFullScreen)
         }
@@ -553,6 +572,21 @@ private fun AppearanceCard(
             if (fullScreenMissing) {
                 FullScreenPermissionNote(onAllowFullScreen)
             }
+        }
+    }
+}
+
+@Composable
+fun ExactAlarmPermissionNote(onAllow: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            stringResource(R.string.permission_exact_alarm_message) +
+                " Ohne diese Freigabe können Wecker-Symbol in der Statusleiste und die Anzeige auf der Uhr fehlen.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.error
+        )
+        Button(onClick = onAllow, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+            Text(stringResource(R.string.permission_exact_alarm_title))
         }
     }
 }

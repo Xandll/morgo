@@ -36,18 +36,7 @@ class AlarmSchedulerService(private val context: Context) {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        try {
-            val alarmClockInfo = AlarmManager.AlarmClockInfo(alarmTimeMillis, pendingIntent)
-            alarmManager.setAlarmClock(alarmClockInfo, pendingIntent)
-        } catch (e: SecurityException) {
-            // Fallback ohne Exact Alarm Permission
-            try {
-                alarmManager.setExact(AlarmManager.RTC_WAKEUP, alarmTimeMillis, pendingIntent)
-            } catch (e: Exception) {
-                // Letzter Fallback
-                alarmManager.set(AlarmManager.RTC_WAKEUP, alarmTimeMillis, pendingIntent)
-            }
-        }
+        AlarmClocks.set(context, alarmManager, alarmTimeMillis, pendingIntent)
     }
 
     /**
@@ -80,16 +69,7 @@ class AlarmSchedulerService(private val context: Context) {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        try {
-            val alarmClockInfo = AlarmManager.AlarmClockInfo(snoozeTimeMillis, pendingIntent)
-            alarmManager.setAlarmClock(alarmClockInfo, pendingIntent)
-        } catch (e: SecurityException) {
-            try {
-                alarmManager.setExact(AlarmManager.RTC_WAKEUP, snoozeTimeMillis, pendingIntent)
-            } catch (e: Exception) {
-                alarmManager.set(AlarmManager.RTC_WAKEUP, snoozeTimeMillis, pendingIntent)
-            }
-        }
+        AlarmClocks.set(context, alarmManager, snoozeTimeMillis, pendingIntent)
     }
 
     /**
