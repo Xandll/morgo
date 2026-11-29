@@ -59,7 +59,7 @@ class PreWakeLightReceiver : BroadcastReceiver() {
             outcome.errors.forEach { append('\n').append(it) }
         }
         val notification = NotificationCompat.Builder(context, MorgoApplication.CHANNEL_LIGHT)
-            .setSmallIcon(R.drawable.ic_launcher_monochrome)
+            .setSmallIcon(R.drawable.ic_stat_morgo)
             .setContentTitle("Licht vor dem Wecken")
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))

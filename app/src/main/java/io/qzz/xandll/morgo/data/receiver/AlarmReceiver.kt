@@ -58,7 +58,7 @@ class AlarmReceiver : BroadcastReceiver() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val notification = NotificationCompat.Builder(context, MorgoApplication.CHANNEL_ALARM)
-            .setSmallIcon(R.drawable.ic_launcher_monochrome)
+            .setSmallIcon(R.drawable.ic_stat_morgo)
             .setContentTitle(label.ifBlank { "Extra-Wecker" })
             .setContentText("Erinnerung")
             .setContentIntent(open)

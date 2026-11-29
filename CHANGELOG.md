@@ -7,6 +7,7 @@
 - Netzwerk-Abfragen reichen einen Abbruch weiter, statt ihn als Fehler zurückzugeben.
 - Home lädt die Morgenkarte beim Zurückkehren neu (Einstellungen, App im Hintergrund, nach Mitternacht). Ein älterer Ladevorgang überschreibt keinen neueren mehr.
 - Vorbereitung, Fußweg und Stationen berechnen den Wecker für morgen neu.
+- Das Statusleisten-Icon der Benachrichtigungen ist größer: eigenes 24-dp-Icon statt des 108-dp-Launcher-Layers, der nur als winziger Klecks erschien.
 - Der Update-Dialog verschwindet, sobald die angebotene Version installiert ist.
 - Extra-Wecker: Ein Backslash im Namen verdoppelte sich bei jedem Speichern.
 - Der Abend-Check plant den nächsten Abend vor den Netzwerkabfragen, damit die Kette nicht abreißt.

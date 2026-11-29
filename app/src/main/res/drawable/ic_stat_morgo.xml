@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Statusleisten-Icon für Notifications (weiß auf transparent, Alpha-Maske).
+  Gleicher Wecker/Sonnen-Entwurf wie ic_launcher_monochrome, aber auf 24 dp
+  gezeichnet: Das Motiv füllt etwa 21 dp statt eines kleinen Ausschnitts im
+  108-dp-Adaptive-Layer. Die Gruppe rechnet die Koordinaten des Launcher-Entwurfs
+  (Mitte 54 / 52,25) auf den 24-dp-Viewport um.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <group
+        android:scaleX="0.344"
+        android:scaleY="0.344"
+        android:translateX="-6.576"
+        android:translateY="-5.974">
+        <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="3.6" android:strokeLineCap="round" android:pathData="M29.56,54.75 L24.29,54.50"/>
+        <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="3.6" android:strokeLineCap="round" android:pathData="M32.14,44.90 L27.43,42.53"/>
+        <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="3.6" android:strokeLineCap="round" android:pathData="M37.63,37.71 L34.10,33.80"/>
+        <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="3.6" android:strokeLineCap="round" android:pathData="M45.19,33.07 L43.29,28.15"/>
+        <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="3.6" android:strokeLineCap="round" android:pathData="M54.00,31.43 L54.00,26.16"/>
+        <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="3.6" android:strokeLineCap="round" android:pathData="M62.73,33.04 L64.61,28.11"/>
+        <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="3.6" android:strokeLineCap="round" android:pathData="M70.37,37.71 L73.90,33.80"/>
+        <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="3.6" android:strokeLineCap="round" android:pathData="M75.90,44.98 L80.62,42.63"/>
+        <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="3.6" android:strokeLineCap="round" android:pathData="M78.44,54.75 L83.71,54.50"/>
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M33.33,55.90 A20.67,20.67 0 1 1 74.67,55.90 A20.67,20.67 0 1 1 33.33,55.90 Z M54.50,52.52 L65.47,43.66 A1.9,1.9 0 0 1 67.85,46.62 L56.88,55.48 A1.9,1.9 0 0 1 54.50,52.52 Z"/>
+        <path android:fillColor="#FFFFFFFF" android:pathData="M32.91,67.50 C32.91,73.91 42.35,79.10 54.00,79.10 C65.65,79.10 75.09,73.91 75.09,67.50 Z"/>
+        <path android:fillColor="#FFFFFFFF" android:pathData="M29.53,63.70 H78.05 A2.74,2.74 0 0 1 80.79,66.45 V66.45 A2.74,2.74 0 0 1 78.05,69.19 H29.53 A2.74,2.74 0 0 1 26.79,66.45 V66.45 A2.74,2.74 0 0 1 29.53,63.70 Z"/>
+    </group>
+</vector>

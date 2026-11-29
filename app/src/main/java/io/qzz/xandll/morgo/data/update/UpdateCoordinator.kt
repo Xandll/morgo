@@ -64,7 +64,7 @@ class UpdateCoordinator @Inject constructor(
         )
         val line = offer.notes.lineSequence().firstOrNull { it.isNotBlank() } ?: "Neues Release auf GitHub"
         val notification = NotificationCompat.Builder(context, MorgoApplication.CHANNEL_UPDATE)
-            .setSmallIcon(R.drawable.ic_launcher_monochrome)
+            .setSmallIcon(R.drawable.ic_stat_morgo)
             .setContentTitle("Morgo ${offer.tag.removePrefix("v")} ist da")
             .setContentText(line)
             .setStyle(NotificationCompat.BigTextStyle().bigText(offer.notes.ifBlank { line }))

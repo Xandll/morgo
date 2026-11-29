@@ -176,7 +176,7 @@ class TrainMonitorWorker @AssistedInject constructor(
             applicationContext,
             MorgoApplication.CHANNEL_TRAIN
         )
-            .setSmallIcon(R.drawable.ic_launcher_monochrome)
+            .setSmallIcon(R.drawable.ic_stat_morgo)
             .setContentTitle(title)
             .setContentText(message)
             .setPriority(NotificationCompat.PRIORITY_HIGH)

@@ -37,7 +37,7 @@ object AlarmAlerts {
         val open = activityIntent(context, kind, label, spec.title)
         val actions = actions(context, spec, kind, snoozeMinutes, test)
         val phone = NotificationCompat.Builder(context, MorgoApplication.CHANNEL_ALARM)
-            .setSmallIcon(R.drawable.ic_launcher_monochrome)
+            .setSmallIcon(R.drawable.ic_stat_morgo)
             .setContentTitle(spec.title)
             .setContentText(spec.body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(spec.body))
@@ -56,7 +56,7 @@ object AlarmAlerts {
         val wearable = NotificationCompat.WearableExtender()
         actions.forEach { wearable.addAction(it) }
         val wear = NotificationCompat.Builder(context, MorgoApplication.CHANNEL_ALARM_WEAR)
-            .setSmallIcon(R.drawable.ic_launcher_monochrome)
+            .setSmallIcon(R.drawable.ic_stat_morgo)
             .setContentTitle(spec.title)
             .setContentText(spec.body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(spec.body))

@@ -42,7 +42,7 @@ class LeaveLightReceiver : BroadcastReceiver() {
 
     private fun notify(context: Context, text: String) {
         val notification = NotificationCompat.Builder(context, MorgoApplication.CHANNEL_LIGHT)
-            .setSmallIcon(R.drawable.ic_launcher_monochrome)
+            .setSmallIcon(R.drawable.ic_stat_morgo)
             .setContentTitle("Licht beim Losgehen")
             .setContentText(text)
             .setAutoCancel(true)
