@@ -72,6 +72,14 @@ class AlarmActivity : ComponentActivity() {
         val kind = intent.getStringExtra(SecondaryAlarmScheduler.EXTRA_KIND) ?: SecondaryAlarmScheduler.KIND_MAIN
         val label = intent.getStringExtra(SecondaryAlarmScheduler.EXTRA_LABEL).orEmpty()
         val testing = intent.getBooleanExtra(AlarmLaunch.EXTRA_TEST, false)
+        // Nicht erst in onStart: Bei ausgeschaltetem Bildschirm ist die Activity gestoppt,
+        // soll aber beim Stopp von der Uhr trotzdem schließen.
+        ContextCompat.registerReceiver(
+            this,
+            finishReceiver,
+            IntentFilter(WakeSoundService.ACTION_FINISH),
+            ContextCompat.RECEIVER_NOT_EXPORTED
+        )
         if (testing) {
             val alarm = settingsRepository.loadSettings().alarm
             if (alarm.wakeSound == WakeSound.MUSIC && alarm.music.appPackage == SonaraShuffle.PACKAGE) {
@@ -122,19 +130,9 @@ class AlarmActivity : ComponentActivity() {
         }
     }
 
-    override fun onStart() {
-        super.onStart()
-        ContextCompat.registerReceiver(
-            this,
-            finishReceiver,
-            IntentFilter(WakeSoundService.ACTION_FINISH),
-            ContextCompat.RECEIVER_NOT_EXPORTED
-        )
-    }
-
-    override fun onStop() {
-        unregisterReceiver(finishReceiver)
-        super.onStop()
+    override fun onDestroy() {
+        runCatching { unregisterReceiver(finishReceiver) }
+        super.onDestroy()
     }
 
     private fun openWakeMusic() {

@@ -38,6 +38,9 @@ class EveningCheckReceiver : BroadcastReceiver() {
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 val settings = settingsRepository.loadSettings()
+                // Zuerst den nächsten Abend planen. Die Netzwerkabfragen unten können das
+                // Zeitfenster des Receivers sprengen, dann bräche die Kette sonst ab.
+                scheduler.reschedule(settings)
                 if (!settings.alarm.eveningCheckEnabled) return@launch
                 val tomorrow = LocalDate.now().plusDays(1)
                 val plan = calculateAlarmTimeUseCase.execute(tomorrow, settings).getOrNull()
@@ -50,7 +53,6 @@ class EveningCheckReceiver : BroadcastReceiver() {
                 } else {
                     post(context, "Morgen läutet kein Wecker", "Wecker ist ausgeschaltet")
                 }
-                scheduler.reschedule(settings)
             } finally {
                 pending.finish()
             }
