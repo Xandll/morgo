@@ -9,6 +9,8 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * Haupt-Repository für alle Datenquellen
@@ -62,7 +64,15 @@ class MorgoRepository(
         return lessonCache?.readWindow(from, days).orEmpty()
     }
 
+    /** Der Client hält genau eine Sitzung. Parallele Zugriffe würden sie sich gegenseitig abmelden. */
+    private val sessionLock = Mutex()
+
     private suspend fun <T> withSession(
+        settings: WebUntisSettings,
+        block: suspend (WebUntisAuthResult) -> Result<T>
+    ): Result<T> = sessionLock.withLock { withSessionLocked(settings, block) }
+
+    private suspend fun <T> withSessionLocked(
         settings: WebUntisSettings,
         block: suspend (WebUntisAuthResult) -> Result<T>
     ): Result<T> {
