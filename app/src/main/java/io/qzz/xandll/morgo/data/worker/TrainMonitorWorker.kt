@@ -18,7 +18,11 @@ import io.qzz.xandll.morgo.domain.model.LeaveLightPlan
 import io.qzz.xandll.morgo.domain.model.LessonGrid
 import io.qzz.xandll.morgo.domain.usecase.CalculateAlarmTimeUseCase
 import io.qzz.xandll.morgo.domain.usecase.PlanBResult
+import androidx.work.WorkManager
+import io.qzz.xandll.morgo.domain.model.TrainMonitorPolicy
+import io.qzz.xandll.morgo.domain.usecase.nextWake
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.LocalTime
 
 /**
@@ -46,7 +50,14 @@ class TrainMonitorWorker @AssistedInject constructor(
                 return Result.success()
             }
             
-            val tomorrow = LocalDate.now().plusDays(1)
+            val now = LocalDateTime.now()
+            val next = calculateAlarmTimeUseCase.nextWake(settings, now)
+            if (!TrainMonitorPolicy.isLive(now, next)) {
+                // Wecktag nicht heute oder Weckzeit erreicht: nichts mehr zu überwachen.
+                stopMonitoring()
+                return Result.success()
+            }
+            val tomorrow = next.date
             val override = settings.alarm.overrideFor(tomorrow)
             if (override?.mode == io.qzz.xandll.morgo.domain.model.DayOverrideMode.OFF ||
                 override?.mode == io.qzz.xandll.morgo.domain.model.DayOverrideMode.CUSTOM
@@ -76,11 +87,17 @@ class TrainMonitorWorker @AssistedInject constructor(
                 null
             }
 
+            val notices = applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            val noticeKey = planBResult?.takeIf { it.needsPlanB }?.let {
+                TrainMonitorPolicy.noticeKey(tomorrow, it.newWakeTime, it.reason.name, it.message)
+            }
+            val notice = TrainMonitorPolicy.decideNotice(notices.getString(KEY_NOTICE, null), noticeKey)
+            notices.edit().apply {
+                if (notice.storedKey == null) remove(KEY_NOTICE) else putString(KEY_NOTICE, notice.storedKey)
+            }.apply()
+
             if (planBResult != null && planBResult.needsPlanB) {
-                sendNotification(
-                    "Plan B aktiviert",
-                    planBResult.message
-                )
+                if (notice.notify) sendNotification("Plan B aktiviert", planBResult.message)
 
                 val newWakeTime = planBResult.newWakeTime
                 if (newWakeTime != null) {
@@ -100,7 +117,7 @@ class TrainMonitorWorker @AssistedInject constructor(
                     } else {
                         "Neue Weckzeit: ${formatTime(newWakeTime)}"
                     }
-                    sendNotification("Wecker angepasst", text)
+                    if (notice.notify) sendNotification("Wecker angepasst", text)
                 }
 
                 if (planBResult.reason == io.qzz.xandll.morgo.domain.usecase.PlanBReason.CANCELLED) {
@@ -118,6 +135,10 @@ class TrainMonitorWorker @AssistedInject constructor(
         }
     }
     
+    private fun stopMonitoring() {
+        WorkManager.getInstance(applicationContext).cancelUniqueWork(UNIQUE_NAME)
+    }
+
     private suspend fun refreshLeaveLights(
         date: LocalDate,
         settings: io.qzz.xandll.morgo.domain.model.AppSettings,
@@ -163,5 +184,11 @@ class TrainMonitorWorker @AssistedInject constructor(
             .build()
 
         notificationManager.notify(System.currentTimeMillis().toInt(), notification)
+    }
+
+    companion object {
+        const val UNIQUE_NAME = "train_monitor"
+        private const val PREFS = "morgo_prefs"
+        private const val KEY_NOTICE = "train_monitor_notice"
     }
 }
