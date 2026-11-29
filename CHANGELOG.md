@@ -1,5 +1,17 @@
 # Changelog
 
+## Nicht veröffentlichte Bugfixes
+
+- Der Stundenplan-Cache überschreibt den Wochentags-Ersatz nicht mehr mit einem freien Tag (Ferien, Feiertag). Sonst blieb der Wecker offline an einem späteren Montag aus.
+- WebUntis-Anmeldungen laufen nacheinander. Parallele Abfragen (Home, Einstellungen, Hintergrund) meldeten sich gegenseitig ab.
+- Netzwerk-Abfragen reichen einen Abbruch weiter, statt ihn als Fehler zurückzugeben.
+- Home lädt die Morgenkarte beim Zurückkehren neu (Einstellungen, App im Hintergrund, nach Mitternacht). Ein älterer Ladevorgang überschreibt keinen neueren mehr.
+- Vorbereitung, Fußweg und Stationen berechnen den Wecker für morgen neu.
+- Der Update-Dialog verschwindet, sobald die angebotene Version installiert ist.
+- Extra-Wecker: Ein Backslash im Namen verdoppelte sich bei jedem Speichern.
+- Der Abend-Check plant den nächsten Abend vor den Netzwerkabfragen, damit die Kette nicht abreißt.
+- Der Wecker-Bildschirm schließt auch dann, wenn der Bildschirm zwischendurch aus war.
+
 ## 1.6.8
 
 - Der Abstand zwischen den Licht-Schritten kann unter einer Sekunde liegen. In den Sekunden geht es in Zehntelschritten bis 0, zum Beispiel 0,3 s. 0 lässt die Schritte direkt nacheinander laufen. Gespeicherte Sekunden und Minuten bleiben gleich lang.
