@@ -277,7 +277,7 @@ object ExtraAlarmCodec {
                 alarm.minutesAfterWake.toString(),
                 if (alarm.withSound) "1" else "0"
             ).joinToString("\t") { field ->
-                field.replace("\\", "\\\\").replace("\t", " ").replace("\n", " ")
+                field.replace("\t", " ").replace("\n", " ")
             }
         }
     }
