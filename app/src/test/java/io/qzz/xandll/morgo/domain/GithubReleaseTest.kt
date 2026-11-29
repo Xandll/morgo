@@ -23,6 +23,15 @@ class GithubReleaseTest {
     }
 
     @Test
+    fun `an offer for the installed version is no longer shown`() {
+        val offer = io.qzz.xandll.morgo.domain.update.UpdateOffer("v1.7.0", "Neu", "https://example.org/a.apk", null)
+        assertEquals(offer, ReleaseVersion.stillOffered(offer, "1.6.8"))
+        assertNull(ReleaseVersion.stillOffered(offer, "1.7.0"))
+        assertNull(ReleaseVersion.stillOffered(offer, "1.7.1"))
+        assertNull(ReleaseVersion.stillOffered(null, "1.6.8"))
+    }
+
+    @Test
     fun `release json picks the apk and optional checksum`() {
         val release = GithubReleaseJson.parse(
             """

@@ -35,7 +35,7 @@ class UpdateCoordinator @Inject constructor(
             return UpdateCheckResult.Failed(error.message ?: "GitHub nicht erreichbar")
         }
         if (!ReleaseVersion.isNewer(release.tag, BuildConfig.VERSION_NAME)) {
-            if (manual) settings.saveUpdateOffer(null)
+            settings.saveUpdateOffer(null)
             return UpdateCheckResult.UpToDate
         }
         val previous = settings.loadUpdateOffer()

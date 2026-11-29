@@ -34,6 +34,11 @@ object ReleasePage {
 }
 
 object ReleaseVersion {
+    /** Ein gespeichertes Angebot gilt nur, solange die installierte Version älter ist. */
+    fun stillOffered(offer: UpdateOffer?, current: String): UpdateOffer? {
+        return offer?.takeIf { isNewer(it.tag, current) }
+    }
+
     /** Tag vX.Y.Z ist neuer als die installierte versionName. */
     fun isNewer(tag: String, current: String): Boolean {
         val remote = parts(tag) ?: return false

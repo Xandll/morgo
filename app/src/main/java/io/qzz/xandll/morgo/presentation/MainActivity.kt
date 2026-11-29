@@ -49,7 +49,9 @@ class MainActivity : ComponentActivity() {
             val offer by settingsRepository.updateOffer.collectAsState()
             MorgoTheme(dynamicColor = settings.useDynamicColor) {
                 CrashReportDialog(this)
-                val visibleOffer = offer?.takeIf { settings.update.enabled && !it.dismissed }
+                val visibleOffer = io.qzz.xandll.morgo.domain.update.ReleaseVersion
+                    .stillOffered(offer, io.qzz.xandll.morgo.BuildConfig.VERSION_NAME)
+                    ?.takeIf { settings.update.enabled && !it.dismissed }
                 if (visibleOffer != null) {
                     UpdateDialog(
                         offer = visibleOffer,
