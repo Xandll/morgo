@@ -36,3 +36,28 @@ class AlarmRefreshPolicyTest {
         assertFalse(AlarmRefreshPolicy.needed(base, base.copy(useDynamicColor = true)))
     }
 }
+
+class AlarmRefreshAfterRingTest {
+    private val stop = "STOP"
+    private val awake = "AWAKE"
+    private val main = "main"
+
+    private fun after(action: String?, kind: String?) =
+        AlarmRefreshPolicy.afterRing(action, kind, stop, awake, main)
+
+    @Test
+    fun `stop and awake of the main alarm plan the next day`() {
+        assertTrue(after(stop, main))
+        assertTrue(after(awake, main))
+        assertTrue(after(awake, null))
+    }
+
+    @Test
+    fun `snooze test and secondary alarms do not`() {
+        assertFalse(after("SNOOZE", main))
+        assertFalse(after("TEST", main))
+        assertFalse(after(null, main))
+        assertFalse(after(stop, "extra"))
+        assertFalse(after(awake, "follow_up"))
+    }
+}

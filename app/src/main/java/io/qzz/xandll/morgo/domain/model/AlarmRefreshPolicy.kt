@@ -11,4 +11,10 @@ object AlarmRefreshPolicy {
             previous.train != next.train ||
             previous.homeAssistant.preWake != next.homeAssistant.preWake
     }
+
+    /** Nach Stopp/Wach des Hauptweckers den Folgetag planen. Snooze, Test und Nebenwecker nicht. */
+    fun afterRing(action: String?, kind: String?, stopAction: String, awakeAction: String, mainKind: String): Boolean {
+        val stopped = action == stopAction || action == awakeAction
+        return stopped && (kind ?: mainKind) == mainKind
+    }
 }

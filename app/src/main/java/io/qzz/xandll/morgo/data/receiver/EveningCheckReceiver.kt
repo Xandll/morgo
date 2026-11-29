@@ -17,6 +17,8 @@ import io.qzz.xandll.morgo.presentation.MainActivity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import io.qzz.xandll.morgo.data.worker.AlarmRefresh
+import io.qzz.xandll.morgo.domain.usecase.nextWake
 import java.time.LocalDate
 import javax.inject.Inject
 
@@ -29,9 +31,17 @@ class EveningCheckReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action == ACTION_CONFIRM) {
-            val tomorrow = LocalDate.now().plusDays(1)
-            regularConfirm(context, tomorrow)
             NotificationManagerCompat.from(context).cancel(NOTIFICATION_ID)
+            val pendingConfirm = goAsync()
+            CoroutineScope(Dispatchers.IO).launch {
+                try {
+                    val settings = settingsRepository.loadSettings()
+                    val next = calculateAlarmTimeUseCase.nextWake(settings)
+                    regularConfirm(context, next.date)
+                } finally {
+                    pendingConfirm.finish()
+                }
+            }
             return
         }
         val pending = goAsync()
@@ -41,9 +51,11 @@ class EveningCheckReceiver : BroadcastReceiver() {
                 // Zuerst den nächsten Abend planen. Die Netzwerkabfragen unten können das
                 // Zeitfenster des Receivers sprengen, dann bräche die Kette sonst ab.
                 scheduler.reschedule(settings)
+                // Der Abend-Check plant auch den Wecker des nächsten Wecktags neu.
+                AlarmRefresh.enqueue(context)
                 if (!settings.alarm.eveningCheckEnabled) return@launch
-                val tomorrow = LocalDate.now().plusDays(1)
-                val plan = calculateAlarmTimeUseCase.execute(tomorrow, settings).getOrNull()
+                val next = calculateAlarmTimeUseCase.nextWake(settings)
+                val plan = next.plan
                 if (plan != null) {
                     post(
                         context,

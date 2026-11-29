@@ -25,9 +25,11 @@ import io.qzz.xandll.morgo.BuildConfig
 import io.qzz.xandll.morgo.data.datasource.RadioBrowser
 import dagger.hilt.android.AndroidEntryPoint
 import io.qzz.xandll.morgo.data.repository.SettingsRepository
+import io.qzz.xandll.morgo.data.worker.AlarmRefresh
 import io.qzz.xandll.morgo.data.repository.MorgoRepository
 import io.qzz.xandll.morgo.domain.model.AlarmCommand
 import io.qzz.xandll.morgo.domain.model.AlarmFace
+import io.qzz.xandll.morgo.domain.model.AlarmRefreshPolicy
 import io.qzz.xandll.morgo.domain.model.HaServiceKind
 import io.qzz.xandll.morgo.domain.model.MusicAlarmSettings
 import io.qzz.xandll.morgo.domain.model.MusicKind
@@ -89,6 +91,10 @@ class WakeSoundService : Service() {
             }
             if (effect?.closeScreen == true) {
                 sendBroadcast(Intent(ACTION_FINISH).setPackage(packageName))
+            }
+            if (AlarmRefreshPolicy.afterRing(action, kind, ACTION_STOP, ACTION_AWAKE, SecondaryAlarmScheduler.KIND_MAIN)) {
+                // Erst jetzt, nicht beim Klingeln: Snooze teilt sich den Request-Code mit dem Hauptwecker.
+                AlarmRefresh.enqueue(this, afterRing = true)
             }
             externalFailed = false
             stopEverything()
