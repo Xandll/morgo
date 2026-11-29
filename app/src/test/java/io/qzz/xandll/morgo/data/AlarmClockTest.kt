@@ -139,4 +139,31 @@ class AlarmClockTest {
         org.robolectric.shadows.ShadowAlarmManager.setCanScheduleExactAlarms(true)
         assertTrue(!AlarmClocks.exactMissing(context))
     }
+
+    @Test
+    fun pastExtraIsLoggedCancelledAndNotMovedToNextDay() {
+        val secondary = SecondaryAlarmScheduler(context)
+        // Erst ein künftiger Extra, danach derselbe Slot mit Zeit in der Vergangenheit.
+        secondary.schedule(tomorrow, LocalTime.of(6, 0), extras(true), listOf("Mathe"))
+        assertNotNull(manager.nextAlarmClock)
+        org.robolectric.shadows.ShadowLog.clear()
+        val now = LocalDateTime.of(tomorrow, LocalTime.of(6, 20))
+        secondary.schedule(tomorrow, LocalTime.of(6, 0), extras(true), listOf("Mathe"), now)
+        assertNull(manager.nextAlarmClock)
+        assertTrue(shadowOf(manager).scheduledAlarms.isEmpty())
+        val logs = org.robolectric.shadows.ShadowLog.getLogsForTag(SecondaryAlarmScheduler.TAG)
+        assertTrue(logs.any { it.msg.contains("übersprungen") })
+    }
+
+    @Test
+    fun justPassedFollowUpIsLoggedAndNotFiredLate() {
+        val secondary = SecondaryAlarmScheduler(context)
+        val alarm = AlarmSettings(followUpEnabled = true, followUpMinutes = 5)
+        org.robolectric.shadows.ShadowLog.clear()
+        val now = LocalDateTime.of(tomorrow, LocalTime.of(6, 5, 20))
+        secondary.schedule(tomorrow, LocalTime.of(6, 0), alarm, emptyList(), now)
+        assertNull(manager.nextAlarmClock)
+        val logs = org.robolectric.shadows.ShadowLog.getLogsForTag(SecondaryAlarmScheduler.TAG)
+        assertTrue(logs.any { it.msg.contains("übersprungen") })
+    }
 }

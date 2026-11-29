@@ -4,11 +4,13 @@ import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.util.Log
 import dagger.hilt.android.qualifiers.ApplicationContext
 import io.qzz.xandll.morgo.data.receiver.AlarmReceiver
 import io.qzz.xandll.morgo.domain.model.AlarmSettings
 import io.qzz.xandll.morgo.domain.model.ExtraAlarmPlan
 import io.qzz.xandll.morgo.domain.model.FollowUpPlan
+import io.qzz.xandll.morgo.domain.model.SecondaryArmPolicy
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -22,7 +24,13 @@ class SecondaryAlarmScheduler @Inject constructor(
 ) {
     private val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
 
-    fun schedule(date: LocalDate, wake: LocalTime, alarm: AlarmSettings, subjects: List<String>) {
+    fun schedule(
+        date: LocalDate,
+        wake: LocalTime,
+        alarm: AlarmSettings,
+        subjects: List<String>,
+        now: LocalDateTime = LocalDateTime.now()
+    ) {
         val wakeAt = LocalDateTime.of(date, wake)
         if (FollowUpPlan.shouldSchedule(rings = true, alarm)) {
             arm(
@@ -30,7 +38,8 @@ class SecondaryAlarmScheduler @Inject constructor(
                 FOLLOW_UP_CODE,
                 KIND_FOLLOW_UP,
                 "Zweiter Wecker",
-                withSound = true
+                withSound = true,
+                now = now
             )
         } else {
             cancelFollowUp()
@@ -45,7 +54,8 @@ class SecondaryAlarmScheduler @Inject constructor(
                 item.alarm.label,
                 item.alarm.withSound,
                 // Stumme Extra-Wecker klingeln nicht und gehören nicht in die Systemwecker-Anzeige.
-                alarmClock = item.alarm.withSound
+                alarmClock = item.alarm.withSound,
+                now = now
             )
         }
     }
@@ -77,11 +87,15 @@ class SecondaryAlarmScheduler @Inject constructor(
         kind: String,
         label: String,
         withSound: Boolean,
-        alarmClock: Boolean = true
+        alarmClock: Boolean = true,
+        now: LocalDateTime = LocalDateTime.now()
     ) {
         val pending = pending(requestCode, kind, label, withSound)
-        if (!at.isAfter(LocalDateTime.now())) {
+        val decision = SecondaryArmPolicy.decide(at, now)
+        if (decision != SecondaryArmPolicy.Decision.ARM) {
+            // Nicht still verschlucken: ein alter Eintrag fällt weg, der Grund steht im Log.
             alarmManager.cancel(pending)
+            Log.w(TAG, "Wecker $kind (Code $requestCode) übersprungen: Zeit liegt in der Vergangenheit ($decision)")
             return
         }
         val millis = at.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
@@ -116,6 +130,7 @@ class SecondaryAlarmScheduler @Inject constructor(
     }
 
     companion object {
+        const val TAG = "SecondaryAlarm"
         const val EXTRA_KIND = "alarm_kind"
         const val EXTRA_LABEL = "alarm_label"
         const val EXTRA_SOUND = "alarm_sound"
