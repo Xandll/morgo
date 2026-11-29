@@ -11,6 +11,11 @@
 - Extra-Wecker: Ein Backslash im Namen verdoppelte sich bei jedem Speichern.
 - Der Abend-Check plant den nächsten Abend vor den Netzwerkabfragen, damit die Kette nicht abreißt.
 - Der Wecker-Bildschirm schließt auch dann, wenn der Bildschirm zwischendurch aus war.
+- Nach Stopp oder „Ich bin wach“ und im Abend-Check wird der nächste Wecktag neu geplant. Bisher fehlte der Wecker bis zum nächsten Neustart oder Einstellungswechsel.
+- Der Wecktag ist der nächste fällige Tag, nicht stur morgen. Ein Neuplanen nach Mitternacht überschreibt den Wecker von heute nicht mehr; Tage ohne Wecker werden übersprungen.
+- Der Zug-Monitor prüft nur am Wecktag selbst, endet bei der Weckzeit und meldet denselben Plan B nicht alle 15 Minuten neu.
+- Nach- und Extra-Wecker mit Zeit in der Vergangenheit werden nicht mehr stillschweigend verworfen, sondern ins Log geschrieben (und nie auf den Folgetag verschoben).
+- Der Wecker erscheint als Android-Wecker: „Nächster Wecker“ in Statusleiste, Sperrbildschirm und auf der Uhr.
 
 ## 1.6.8
 
