@@ -19,8 +19,8 @@ android {
         applicationId = "io.qzz.xandll.morgo"
         minSdk = 29
         targetSdk = 35
-        versionCode = 20
-        versionName = "1.6.8"
+        versionCode = 21
+        versionName = "1.6.9"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {

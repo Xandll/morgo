@@ -1,6 +1,6 @@
 # Changelog
 
-## Nicht veröffentlichte Bugfixes
+## 1.6.9
 
 - Der Stundenplan-Cache überschreibt den Wochentags-Ersatz nicht mehr mit einem freien Tag (Ferien, Feiertag). Sonst blieb der Wecker offline an einem späteren Montag aus.
 - WebUntis-Anmeldungen laufen nacheinander. Parallele Abfragen (Home, Einstellungen, Hintergrund) meldeten sich gegenseitig ab.
