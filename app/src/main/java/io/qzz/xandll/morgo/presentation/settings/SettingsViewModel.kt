@@ -15,6 +15,7 @@ import io.qzz.xandll.morgo.data.service.LightSequenceUpdate
 import io.qzz.xandll.morgo.data.service.PreWakeLightRunner
 import io.qzz.xandll.morgo.data.service.PreWakeLightScheduler
 import io.qzz.xandll.morgo.data.worker.AlarmRefresh
+import io.qzz.xandll.morgo.domain.model.AlarmRefreshPolicy
 import io.qzz.xandll.morgo.domain.model.AppSettings
 import io.qzz.xandll.morgo.domain.model.HomeAssistantTargets
 import io.qzz.xandll.morgo.domain.model.LessonGrid
@@ -166,7 +167,7 @@ class SettingsViewModel @Inject constructor(
         if (previous.update != settings.update) {
             UpdateScheduler.schedule(context, settings.update.enabled)
         }
-        if (previous.alarm != settings.alarm || previous.homeAssistant.preWake != settings.homeAssistant.preWake) {
+        if (AlarmRefreshPolicy.needed(previous, settings)) {
             preWakeLightScheduler.rescheduleStored(settings.homeAssistant.preWake)
             AlarmRefresh.enqueue(context)
         }
