@@ -11,6 +11,8 @@ import io.qzz.xandll.morgo.domain.model.PreWakeLightPlan
 import io.qzz.xandll.morgo.domain.model.*
 import io.qzz.xandll.morgo.domain.usecase.CalculateAlarmTimeUseCase
 import io.qzz.xandll.morgo.util.ErrorDetails
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -40,9 +42,19 @@ class HomeViewModel @Inject constructor(
         loadData()
     }
 
-    fun loadData() {
-        viewModelScope.launch {
-            _uiState.value = HomeUiState.Loading
+    private var loadJob: Job? = null
+
+    /**
+     * Lädt den Morgen neu. Ein noch laufender älterer Ladevorgang wird abgebrochen,
+     * damit er das neuere Ergebnis nicht überschreibt.
+     * Mit [showSpinner] = false bleibt die alte Karte stehen, bis die neue da ist.
+     */
+    fun loadData(showSpinner: Boolean = true) {
+        loadJob?.cancel()
+        loadJob = viewModelScope.launch {
+            if (showSpinner || _uiState.value !is HomeUiState.Ready) {
+                _uiState.value = HomeUiState.Loading
+            }
             try {
                 val settings = settingsRepository.loadSettings()
                 val tomorrow = LocalDate.now().plusDays(1)
@@ -57,12 +69,23 @@ class HomeViewModel @Inject constructor(
                     leaveHint = leaveHint(tomorrow, alarmPlan, settings)
                 )
                 loadHomeAssistantEntities(settings.homeAssistant)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 _uiState.value = HomeUiState.Error(
                     ErrorDetails.summarize(e) ?: "Der Morgen konnte nicht geladen werden."
                 )
             }
         }
+    }
+
+    /**
+     * Beim Zurückkehren (Einstellungen, App im Hintergrund, nach Mitternacht)
+     * stimmt die gezeigte Karte vielleicht nicht mehr. Der erste Start lädt selbst.
+     */
+    fun refreshOnResume() {
+        if (_uiState.value is HomeUiState.Loading) return
+        loadData(showSpinner = false)
     }
 
     fun openOverride() {
