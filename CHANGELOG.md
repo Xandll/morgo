@@ -1,5 +1,11 @@
 # Changelog
 
+## Unveröffentlicht
+
+- Home Screen überarbeitet: große Weckzeit mit Countdown im Hero-Bereich, Hinweise mit Icons, Zugkarte mit klarer Statusfarbe (pünktlich, verspätet, fällt aus) in Hell und Dunkel, abgerundete Karten. Bei Dynamic Color folgt der Hero den Systemfarben.
+- Statt pauschal „morgen“ steht der tatsächliche Wecktag (z. B. „Montag“), wenn er nicht der nächste Kalendertag ist.
+- Der Countdown zeigt nach der Weckzeit „Weckzeit vorbei“ statt dauerhaft „Gleich“.
+
 ## 1.6.9
 
 - Der Stundenplan-Cache überschreibt den Wochentags-Ersatz nicht mehr mit einem freien Tag (Ferien, Feiertag). Sonst blieb der Wecker offline an einem späteren Montag aus.

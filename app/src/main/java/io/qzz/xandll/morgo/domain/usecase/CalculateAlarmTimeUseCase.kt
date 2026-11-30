@@ -35,7 +35,7 @@ class CalculateAlarmTimeUseCase(
                 return Result.success(
                     AlarmPlan(
                         alarmTime = settings.alarm.defaultWakeTime,
-                        reason = "Für morgen ausgeschaltet",
+                        reason = "Für ${DayLabel.short(date)} ausgeschaltet",
                         firstLesson = null,
                         trainConnection = null,
                         rings = false
@@ -102,7 +102,7 @@ class CalculateAlarmTimeUseCase(
                 return Result.success(
                     AlarmPlan(
                         alarmTime = override.wakeTime,
-                        reason = "Nur für morgen",
+                        reason = "Nur für ${DayLabel.short(date)}",
                         firstLesson = first,
                         trainConnection = null,
                         rings = true,
