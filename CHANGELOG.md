@@ -1,6 +1,6 @@
 # Changelog
 
-## Unveröffentlicht
+## 1.7.0 (2026-11-30)
 
 - Home Screen überarbeitet: große Weckzeit mit Countdown im Hero-Bereich, Hinweise mit Icons, Zugkarte mit klarer Statusfarbe (pünktlich, verspätet, fällt aus) in Hell und Dunkel, abgerundete Karten. Bei Dynamic Color folgt der Hero den Systemfarben.
 - Der Hero auf Home ist einfarbig, ohne Sonnenaufgang-Verlauf (Surface-Fläche, bei Dynamic Color primaryContainer).
