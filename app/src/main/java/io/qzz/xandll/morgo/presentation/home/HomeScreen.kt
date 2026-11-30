@@ -67,7 +67,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.contentDescription
@@ -84,7 +83,6 @@ import io.qzz.xandll.morgo.domain.model.DayLabel
 import io.qzz.xandll.morgo.domain.model.DayOverrideMode
 import io.qzz.xandll.morgo.domain.model.HomeAssistantEntity
 import io.qzz.xandll.morgo.domain.model.WakeActionList
-import io.qzz.xandll.morgo.presentation.ui.sunriseBrush
 import kotlinx.coroutines.delay
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -178,24 +176,16 @@ private fun Color.luminance(): Float {
     return 0.2126f * red + 0.7152f * green + 0.0722f * blue
 }
 
-/** Farben des Hero-Bereichs: Sonnenaufgang im festen Schema, Material-You-Farben bei Dynamic Color. */
-private class HeroColors(val brush: Brush, val ink: Color, val panel: Color)
+/** Farben des Hero-Bereichs: eine einfarbige Fläche, kein Verlauf. */
+private class HeroColors(val container: Color, val ink: Color, val panel: Color)
 
 @Composable
-private fun heroColors(dark: Boolean, dynamic: Boolean): HeroColors {
+private fun heroColors(dynamic: Boolean): HeroColors {
     val scheme = MaterialTheme.colorScheme
     return if (dynamic) {
-        HeroColors(
-            brush = Brush.verticalGradient(
-                0f to scheme.primaryContainer,
-                1f to scheme.secondaryContainer.copy(alpha = if (dark) 0.55f else 0.85f)
-            ),
-            ink = scheme.onPrimaryContainer,
-            panel = scheme.onPrimaryContainer.copy(alpha = 0.10f)
-        )
+        HeroColors(scheme.primaryContainer, scheme.onPrimaryContainer, scheme.onPrimaryContainer.copy(alpha = 0.10f))
     } else {
-        val ink = if (dark) Color.White else Color(0xFF1E2350)
-        HeroColors(sunriseBrush(dark), ink, ink.copy(alpha = if (dark) 0.12f else 0.10f))
+        HeroColors(scheme.surface, scheme.onSurface, scheme.onSurface.copy(alpha = 0.07f))
     }
 }
 
@@ -236,7 +226,7 @@ private fun CardTitle(icon: ImageVector, title: String, tint: Color, trailing: @
 
 @Composable
 private fun LoadingMorning(dark: Boolean, onSettings: () -> Unit, padding: PaddingValues) {
-    val colors = heroColors(dark, dynamic = false)
+    val colors = heroColors(dynamic = false)
     Column(Modifier.fillMaxSize().padding(padding)) {
         HeroHeader(colors = colors, dateLabel = "Wecker wird vorbereitet", onSettings = onSettings) {
             CircularProgressIndicator(
@@ -296,7 +286,7 @@ private fun ReadyMorning(
 ) {
     val plan = state.plan
     val dynamic = state.dynamicColor
-    val colors = heroColors(dark, dynamic)
+    val colors = heroColors(dynamic)
     val dateLabel = state.date.format(DateTimeFormatter.ofPattern("EEEE, d. MMMM", Locale.GERMAN))
     val dayName = DayLabel.capitalized(state.date)
     LazyColumn(
@@ -341,7 +331,7 @@ private fun HeroHeader(
         Modifier
             .fillMaxWidth()
             .clip(HeroShape)
-            .background(colors.brush)
+            .background(colors.container)
             .statusBarsPadding()
             .padding(start = 24.dp, end = 12.dp, top = 8.dp, bottom = 28.dp)
     ) {
