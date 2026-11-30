@@ -64,6 +64,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -84,11 +85,15 @@ import io.qzz.xandll.morgo.domain.model.DayOverrideMode
 import io.qzz.xandll.morgo.domain.model.HomeAssistantEntity
 import io.qzz.xandll.morgo.domain.model.WakeActionList
 import kotlinx.coroutines.delay
+import java.time.Clock
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+
+/** Feste Uhr für Paparazzi und Tests. In der App gilt die Systemzeit. */
+val LocalHomeClock = staticCompositionLocalOf { Clock.systemDefaultZone() }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -287,8 +292,9 @@ private fun ReadyMorning(
     val plan = state.plan
     val dynamic = state.dynamicColor
     val colors = heroColors(dynamic)
+    val today = LocalDate.now(LocalHomeClock.current)
     val dateLabel = state.date.format(DateTimeFormatter.ofPattern("EEEE, d. MMMM", Locale.GERMAN))
-    val dayName = DayLabel.capitalized(state.date)
+    val dayName = DayLabel.capitalized(state.date, today)
     LazyColumn(
         modifier = Modifier.fillMaxSize().padding(bottom = padding.calculateBottomPadding()),
         contentPadding = PaddingValues(bottom = 28.dp)
@@ -442,9 +448,10 @@ private fun HeroTime(
 @Composable
 private fun Countdown(date: LocalDate, time: LocalTime, colors: HeroColors) {
     var label by remember { mutableStateOf("") }
-    LaunchedEffect(date, time) {
+    val clock = LocalHomeClock.current
+    LaunchedEffect(date, time, clock) {
         while (true) {
-            label = CountdownText.label(LocalDateTime.now(), date.atTime(time))
+            label = CountdownText.label(LocalDateTime.now(clock), date.atTime(time))
             delay(30_000)
         }
     }
@@ -509,7 +516,7 @@ fun TrainCard(plan: AlarmPlan?, date: LocalDate = LocalDate.now().plusDays(1), d
             Spacer(Modifier.height(14.dp))
             if (train == null || status == null) {
                 Text(
-                    if (plan?.rings == false) "${DayLabel.capitalized(date)} ist kein Zug nötig." else "Noch keine Verbindung für diesen Morgen.",
+                    if (plan?.rings == false) "${DayLabel.capitalized(date, LocalDate.now(LocalHomeClock.current))} ist kein Zug nötig." else "Noch keine Verbindung für diesen Morgen.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             } else {
@@ -614,8 +621,9 @@ fun TomorrowEditor(
     onOff: () -> Unit,
     onForce: () -> Unit,
     onDismiss: () -> Unit,
-    date: LocalDate = LocalDate.now().plusDays(1)
+    date: LocalDate = LocalDate.now(LocalHomeClock.current).plusDays(1)
 ) {
+    val today = LocalDate.now(LocalHomeClock.current)
     val picker = rememberTimePickerState(initialHour = 6, initialMinute = 30, is24Hour = true)
     Column(
         Modifier
@@ -627,7 +635,7 @@ fun TomorrowEditor(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Icon(Icons.Outlined.Bedtime, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-        Text("Nur für ${DayLabel.short(date)}", style = MaterialTheme.typography.headlineSmall)
+        Text("Nur für ${DayLabel.short(date, today)}", style = MaterialTheme.typography.headlineSmall)
         Text(
             "Gilt einmal und wird danach verworfen.",
             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -638,7 +646,7 @@ fun TomorrowEditor(
             modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
         ) { Text("Diese Weckzeit") }
         FilledTonalButton(onClick = onOff, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
-            Text("Wecker ${DayLabel.at(date)} aus")
+            Text("Wecker ${DayLabel.at(date, today)} aus")
         }
         OutlinedButton(onClick = onForce, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
             Text("Trotzdem einschalten")

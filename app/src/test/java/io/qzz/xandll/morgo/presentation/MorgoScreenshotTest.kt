@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import app.cash.paparazzi.DeviceConfig
@@ -31,6 +32,7 @@ import io.qzz.xandll.morgo.domain.model.WakeTimeRule
 import io.qzz.xandll.morgo.domain.model.WebUntisSettings
 import io.qzz.xandll.morgo.presentation.alarm.AlarmScreen
 import io.qzz.xandll.morgo.presentation.home.HomeUiState
+import io.qzz.xandll.morgo.presentation.home.LocalHomeClock
 import io.qzz.xandll.morgo.presentation.home.MorningDashboard
 import io.qzz.xandll.morgo.presentation.home.TomorrowEditor
 import io.qzz.xandll.morgo.presentation.onboarding.OnboardingFrame
@@ -45,9 +47,18 @@ import org.junit.Rule
 import org.junit.Test
 import java.time.DayOfWeek
 import java.time.LocalDate
+import java.time.ZonedDateTime
+import java.time.ZoneId
+import java.time.Clock
 import java.time.LocalTime
 
 class MorgoScreenshotTest {
+
+    // Fester Zeitpunkt, damit der Live-Countdown in den Snapshots nicht von CI-Uhrzeit abhängt.
+    private val shotClock: Clock = Clock.fixed(
+        ZonedDateTime.of(2026, 11, 30, 6, 57, 0, 0, ZoneId.of("Europe/Vienna")).toInstant(),
+        ZoneId.of("Europe/Vienna")
+    )
 
     @get:Rule
     val paparazzi = Paparazzi(
@@ -104,6 +115,7 @@ class MorgoScreenshotTest {
             else -> 844.dp
         }
         paparazzi.snapshot(name = name) {
+            CompositionLocalProvider(LocalHomeClock provides shotClock) {
             MorgoTheme(darkTheme = dark) {
                 if (name.startsWith("licht")) {
                     Surface(Modifier.fillMaxWidth().padding(16.dp)) { content() }
@@ -111,12 +123,13 @@ class MorgoScreenshotTest {
                     Surface(Modifier.fillMaxWidth().height(height)) { content() }
                 }
             }
+            }
         }
     }
 
     @Composable
     private fun Dashboard(ringing: Boolean, delayed: Boolean) {
-        val date = LocalDate.now().plusDays(1)
+        val date = LocalDate.now(shotClock).plusDays(1)
         val lesson = Lesson(date, LocalTime.of(7, 45), LocalTime.of(8, 30), "Deutsch", "Aigner", "12", LessonStatus.REGULAR)
         val train = TrainConnection(
             departure = ConnectionPoint("Heimstadt", LocalTime.of(6, 12), if (delayed) LocalTime.of(6, 19) else null, "2"),
